@@ -1,34 +1,52 @@
 server:
     port: ${SERVER_PORT:8080}
-    error:
-        include-message: never
     servlet:
         context-path: /api/${API_VERSION:v1}
-        multipart:
-            max-file-size: 100MB
-            max-request-size: 100MB
+    error:
+        include-message: never
     tomcat:
-        max-swallow-size: 104857600
+        max-swallow-size: 10MB
 
 spring:
     application:
         name: forge
+
     profiles:
-        default: dev # Sets the default profile to dev when none is active
-        active: ${SPRING_PROFILES_ACTIVE:dev}
+        default: dev
+
     datasource:
         driver-class-name: org.postgresql.Driver
-    jpa:
-        properties:
-            hibernate:
-                format_sql: true
-    flyway:
-        locations: classpath:db/migration
-        baseline-on-migrate: true
+
     servlet:
         multipart:
             max-file-size: 10MB
             max-request-size: 10MB
+
+    jpa:
+        properties:
+            hibernate:
+                format_sql: false
+
+    flyway:
+        locations: classpath:db/migration
+        baseline-on-migrate: true
+
+    docker:
+        compose:
+            enabled: false
+
+spring-doc:
+    api-docs:
+        path: docs
+
+management:
+    endpoints:
+        web:
+            exposure:
+                include: health, info
+    endpoint:
+        health:
+            show-details: never
 
 logging:
     config: classpath:logback-spring.xml

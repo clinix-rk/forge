@@ -12,65 +12,68 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
+/**
+ * Establishes trace context and logs HTTP request outcomes.
+ *
+ * <p>Propagates a validated trace ID through the request lifecycle and restores the previous MDC
+ * context when processing finishes.
+ */
 @Component
 public class TraceIdFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(TraceIdFilter.class);
+
     private static final String TRACE_ID_HEADER = "X-Trace-Id";
     private static final String MDC_TRACE_ID_KEY = "traceId";
-    private static final String MDC_USER_ID_KEY = "userId";
+    private static final Pattern TRACE_ID_PATTERN = Pattern.compile("[A-Za-z0-9._-]{1,128}");
 
     @Override
     protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain
-    ) throws ServletException, IOException {
+            HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
+        String traceId = resolveTraceId(request);
 
-        // 1. Extract traceId from request header or generate new one
-        String traceId = request.getHeader(TRACE_ID_HEADER);
-        if (traceId == null || traceId.isBlank()) {
-            traceId = UUID.randomUUID().toString();
-        }
+        String previousTraceId = MDC.get(MDC_TRACE_ID_KEY);
 
-        // 2. Store traceId in MDC (thread-local storage)
-        MDC.put(MDC_TRACE_ID_KEY, traceId);
-
-        // 3. Extract userId if available (optional)
-        String userId = extractUserIdFromRequest(request);
-        if (userId != null) {
-            MDC.put(MDC_USER_ID_KEY, userId);
-        }
-
-        // 4. Add traceId to response header
-        response.setHeader(TRACE_ID_HEADER, traceId);
-
-        log.info("Incoming request: {} {} | Method: {} | IP: {}",
-                request.getMethod(),
-                request.getRequestURI(),
-                request.getMethod(),
-                request.getRemoteAddr()
-        ); // traceId automatically included via MDC
+        long startNanos = System.nanoTime();
 
         try {
-            // 5. Continue filter chain (all downstream logs will include traceId)
-            filterChain.doFilter(request, response);
+            MDC.put(MDC_TRACE_ID_KEY, traceId);
 
-            log.info("Request completed successfully");
-        } catch (Exception e) {
-            log.error("Request processing failed", e);
-            throw e;
+            response.setHeader(TRACE_ID_HEADER, traceId);
+
+            filterChain.doFilter(request, response);
         } finally {
-            // 6. CRITICAL: Clear MDC to prevent memory leaks
-            MDC.clear();
+            long durationMillis = (System.nanoTime() - startNanos) / 1_000_000;
+
+            log.info(
+                    "HTTP request completed: method={}, path={}, status={}, durationMs={}",
+                    request.getMethod(),
+                    request.getRequestURI(),
+                    response.getStatus(),
+                    durationMillis);
+
+            restoreMdcValue(MDC_TRACE_ID_KEY, previousTraceId);
         }
     }
 
-    private String extractUserIdFromRequest(HttpServletRequest request) {
-        // Example: Extract from JWT token or session
-        // This is placeholder logic
-        Object userId = request.getAttribute("userId");
-        return userId != null ? userId.toString() : null;
+    private String resolveTraceId(HttpServletRequest request) {
+        String traceId = request.getHeader(TRACE_ID_HEADER);
+
+        if (traceId != null && TRACE_ID_PATTERN.matcher(traceId).matches()) {
+            return traceId;
+        }
+
+        return UUID.randomUUID().toString();
+    }
+
+    private void restoreMdcValue(String key, String value) {
+        if (value == null) {
+            MDC.remove(key);
+        } else {
+            MDC.put(key, value);
+        }
     }
 }

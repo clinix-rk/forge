@@ -5,26 +5,34 @@ import com.clinix.forge.catalog.treatments.dto.TreatmentCategoryResponse;
 import com.clinix.forge.catalog.treatments.dto.UpdateTreatmentCategoryRequest;
 import com.clinix.forge.core.payload.ClinixApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Slf4j
 @Validated
 @RestController
-@RequestMapping("/categories/treatments")
+@RequestMapping("/catalog/categories/treatments")
 @RequiredArgsConstructor
 @Tag(
         name = "Treatment Category Management",
-        description = "Endpoints for managing treatment categories"
+        description = "Endpoints to manage the treatment category catalog"
 )
 public class TreatmentCategoryController {
 
@@ -32,48 +40,44 @@ public class TreatmentCategoryController {
 
     @PostMapping
     @Operation(
-            summary = "Create a treatment",
-            description = "Creates a new patient treatment record."
+            summary = "Add treatment category",
+            description = "Adds a new treatment category to the system"
     )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Added treatment category")
+    })
     public ResponseEntity<ClinixApiResponse<TreatmentCategoryResponse>> createTreatmentCategory(
             @Valid
-            @NotNull(message = "Request body cannot be null.")
+            @NotNull(message = "Request body can not be null")
             @RequestBody
             CreateTreatmentCategoryRequest request
     ) {
-        log.debug("Serving create request : {}", request);
-
         TreatmentCategoryResponse response = treatmentCategoryService.createTreatmentCategory(request);
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ClinixApiResponse.success(response));
+        return ClinixApiResponse.success(HttpStatus.CREATED, response, "Added treatment category");
     }
 
     @GetMapping
     @Operation(
-            summary = "Get all treatment categories",
-            description = "Retrieves a list of all treatment categories."
+            summary = "Fetch all treatment categories",
+            description = "Fetches all the treatment categories"
     )
     public ResponseEntity<ClinixApiResponse<List<TreatmentCategoryResponse>>> getAllTreatmentCategories(
             @RequestParam(value = "null", required = false)
             Long parentId
     ) {
-        log.debug("Serving read request : { parentId : {} }", parentId);
-
         List<TreatmentCategoryResponse> categories = treatmentCategoryService.getAllTreatmentCategories(parentId);
 
-        return ResponseEntity
-                .ok(ClinixApiResponse.success(categories));
+        return ClinixApiResponse.success(HttpStatus.OK, categories, "Fetched treatment categories");
     }
 
     @PutMapping("/{id}")
     @Operation(
-            summary = "Update a treatment",
-            description = "Updates an existing patient treatment record."
+            summary = "Update treatment categories",
+            description = "Updates an existing treatment category record"
     )
     public ResponseEntity<ClinixApiResponse<TreatmentCategoryResponse>> updateTreatmentCategoryById(
-            @PathVariable(required = true)
+            @PathVariable
             Long id,
 
             @NotNull
@@ -81,26 +85,22 @@ public class TreatmentCategoryController {
             @RequestBody
             UpdateTreatmentCategoryRequest request
     ) {
-        log.debug("Serving update request : { id : {}, request : {} }", id, request);
-
         TreatmentCategoryResponse response = treatmentCategoryService.updateTreatmentCategoryById(id, request);
 
-        return ResponseEntity.ok(ClinixApiResponse.success(response));
+        return ClinixApiResponse.success(HttpStatus.OK, response, "Updated treatment category");
     }
 
     @DeleteMapping("/{id}")
     @Operation(
-            summary = "Delete a treatment",
+            summary = "Delete treatment categories",
             description = "Deletes an existing patient treatment record."
     )
-    public ResponseEntity<ClinixApiResponse<Boolean>> deleteTreatmentCategory(
-            @PathVariable(required = true)
+    public ResponseEntity<Void> deleteTreatmentCategory(
+            @PathVariable
             Long id
     ) {
-        log.debug("Serving delete request : { id : {} }", id);
+        treatmentCategoryService.deleteTreatmentCategoryById(id);
 
-        boolean deletionStatus = treatmentCategoryService.deleteTreatmentCategoryById(id);
-
-        return ResponseEntity.ok(ClinixApiResponse.success(deletionStatus));
+        return ResponseEntity.noContent().build();
     }
 }

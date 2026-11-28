@@ -3,7 +3,11 @@ package com.clinix.forge.catalog.complains;
 import com.clinix.forge.catalog.complains.dto.ComplainCategoryResponse;
 import com.clinix.forge.catalog.complains.dto.CreateComplainCategoryRequest;
 import com.clinix.forge.catalog.complains.dto.UpdateComplainCategoryRequest;
-import org.mapstruct.*;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.ReportingPolicy;
 
 @Mapper(
         componentModel = MappingConstants.ComponentModel.SPRING,
@@ -11,6 +15,7 @@ import org.mapstruct.*;
         builder = @org.mapstruct.Builder(disableBuilder = true)
 )
 public interface ComplainCategoryMapper {
+
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)

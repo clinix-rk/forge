@@ -32,6 +32,7 @@ import java.util.stream.Collectors;
 @Validated
 @RequiredArgsConstructor
 public class FinanceService {
+
     private final PaymentRepository paymentRepository;
     private final FinanceMapper financeMapper;
     private final PdfGenerationService pdfGenerationService;

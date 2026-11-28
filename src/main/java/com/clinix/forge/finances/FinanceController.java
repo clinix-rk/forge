@@ -10,7 +10,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.util.List;
 
-@Slf4j
 @Validated
 @RestController
 @RequestMapping("/finances")
@@ -57,7 +55,6 @@ public class FinanceController {
             @Max(value = 1000, message = "Page size must be less than or equal to 1000.")
             int pageSize
     ) {
-        log.debug("Serving add payment request");
         Page<FinanceResponse> response = financeService.getFinanceData(
                 startDate,
                 endDate,
@@ -66,16 +63,12 @@ public class FinanceController {
                 pageNo,
                 pageSize);
 
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ClinixApiResponse.success(
-                        response.getContent(),
-                        new PaginationMetadata(response.getNumber(),
-                                response.getSize(),
-                                response.getTotalElements(),
-                                response.getTotalPages(),
-                                response.hasNext(),
-                                response.hasPrevious())));
+        return ClinixApiResponse.paginated(
+                HttpStatus.OK,
+                response.getContent(),
+                PaginationMetadata.of(response),
+                "Finance information fetched"
+        );
     }
 
     @GetMapping("/form")
@@ -93,7 +86,6 @@ public class FinanceController {
             @RequestParam
             String paymentMethod
     ) {
-        log.debug("Api call : Generate form 25 pdf");
         byte[] pdf = financeService.generateForm25(
                 startDate,
                 endDate,
@@ -118,7 +110,6 @@ public class FinanceController {
             @RequestParam
             String paymentMethod
     ) {
-        log.debug("Api call : Generate form 25 summary pdf");
         byte[] pdf = financeService.generateForm25Summary(
                 startDate,
                 endDate,

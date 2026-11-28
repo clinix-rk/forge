@@ -32,4 +32,5 @@ public record UpdatePaymentRequest(
         @Schema(description = "Date the payment was received", example = "2026-06-12")
         LocalDate receivedDate
 ) {
+
 }

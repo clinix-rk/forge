@@ -6,4 +6,5 @@ public record Form25SummaryEntry(
         String chequeOnlineAmount,
         String totalAmount
 ) {
+
 }

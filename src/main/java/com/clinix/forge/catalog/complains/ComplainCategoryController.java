@@ -11,20 +11,25 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.slf4j.MDC;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Slf4j
 @Validated
 @RestController
-@RequestMapping("/categories/complains")
+@RequestMapping("/catalog/categories/complains")
 @RequiredArgsConstructor
 @Tag(
         name = "Complain Category Management",
@@ -45,12 +50,7 @@ public class ComplainCategoryController {
             CreateComplainCategoryRequest request
     ) {
         ComplainCategoryResponse response = complainCategoryService.createComplainCategory(request);
-
-        String traceId = MDC.get("traceId");
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ClinixApiResponse.success(response));
+        return ClinixApiResponse.success(HttpStatus.CREATED, response, "Complain category added");
     }
 
     @GetMapping
@@ -69,10 +69,12 @@ public class ComplainCategoryController {
             int pageSize
     ) {
         Page<ComplainCategoryResponse> response = complainCategoryService.getPaginatedComplainCategories(pageNo, pageSize);
-
-        return ResponseEntity
-                .ok()
-                .body(ClinixApiResponse.success(response.getContent(), new PaginationMetadata(response.getNumber(), response.getSize(), response.getTotalElements(), response.getTotalPages(), response.hasNext(), response.hasPrevious())));
+        return ClinixApiResponse.paginated(
+                HttpStatus.OK,
+                response.getContent(),
+                PaginationMetadata.of(response),
+                "Complain categories fetched"
+        );
     }
 
     @GetMapping("/{id}")
@@ -91,8 +93,12 @@ public class ComplainCategoryController {
             int pageSize
     ) {
         Page<ComplainCategoryResponse> response = complainCategoryService.getPaginatedComplainCategories(pageNo, pageSize);
-
-        return ResponseEntity.ok(ClinixApiResponse.success(response.getContent(), new PaginationMetadata(response.getNumber(), response.getSize(), response.getTotalElements(), response.getTotalPages(), response.hasNext(), response.hasPrevious())));
+        return ClinixApiResponse.paginated(
+                HttpStatus.OK,
+                response.getContent(),
+                PaginationMetadata.of(response),
+                "Complain sub-categories fetched"
+        );
     }
 
     @PutMapping("/{id}")
@@ -109,8 +115,7 @@ public class ComplainCategoryController {
             UpdateComplainCategoryRequest request
     ) {
         ComplainCategoryResponse response = complainCategoryService.updateComplainCategoryById(id, request);
-
-        return ResponseEntity.ok(ClinixApiResponse.success(response));
+        return ClinixApiResponse.success(HttpStatus.OK, response, "Complain category updated");
     }
 
     @DeleteMapping("/{id}")
@@ -118,12 +123,11 @@ public class ComplainCategoryController {
             summary = "Delete a complain category",
             description = "Deletes a complain category record from database"
     )
-    public ResponseEntity<ClinixApiResponse<Boolean>> getAllComplainCategories(
+    public ResponseEntity<Void> deleteComplainCategory(
             @PathVariable(required = true)
             Long id
     ) {
-        boolean successStatus = complainCategoryService.deleteComplainCategoryById(id);
-
-        return ResponseEntity.ok(ClinixApiResponse.success(successStatus));
+        complainCategoryService.deleteComplainCategoryById(id);
+        return ResponseEntity.noContent().build();
     }
 }

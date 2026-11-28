@@ -14,4 +14,5 @@ public record FinanceResponse(
         LocalDate receivedDate,
         String receiptNo
 ) {
+
 }

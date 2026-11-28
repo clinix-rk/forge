@@ -17,29 +17,30 @@ import org.mapstruct.ReportingPolicy;
         builder = @org.mapstruct.Builder(disableBuilder = true)
 )
 public interface DoctorMapper {
-    /**
-     * Maps a {@link CreateDoctorRequest} to a {@link DoctorEntity} entity.
-     *
-     * @param dto the data transfer object containing creation details
-     * @return the mapped {@link DoctorEntity} entity
-     */
-    DoctorEntity toEntity(CreateDoctorRequest dto);
 
     /**
-     * Maps a {@link DoctorEntity} entity to a {@link DoctorResponse}.
+     * Maps a {@link CreateDoctorRequest} to a {@link Doctor} entity.
+     *
+     * @param dto the data transfer object containing creation details
+     * @return the mapped {@link Doctor} entity
+     */
+    Doctor toEntity(CreateDoctorRequest dto);
+
+    /**
+     * Maps a {@link Doctor} entity to a {@link DoctorResponse}.
      *
      * @param entity the doctor entity to map
      * @return the mapped {@link DoctorResponse}
      */
-    DoctorResponse toDTO(DoctorEntity entity);
+    DoctorResponse toDTO(Doctor entity);
 
     /**
-     * Updates an existing {@link DoctorEntity} entity with values from an {@link UpdateDoctorRequest}.
+     * Updates an existing {@link Doctor} entity with values from an {@link UpdateDoctorRequest}.
      * The ID and license number are ignored during this update to prevent accidental modification.
      *
      * @param dto    the data transfer object containing update details
      * @param entity the existing doctor entity to update
      */
     @Mapping(target = "id", ignore = true)
-    void updateEntityFromDto(UpdateDoctorRequest dto, @MappingTarget DoctorEntity entity);
+    void updateEntityFromDto(UpdateDoctorRequest dto, @MappingTarget Doctor entity);
 }

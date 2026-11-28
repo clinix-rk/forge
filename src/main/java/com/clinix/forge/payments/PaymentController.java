@@ -12,16 +12,22 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Slf4j
 @Validated
 @RestController
 @RequestMapping("/patients/{patientId}/payments")
@@ -41,11 +47,8 @@ public class PaymentController {
             @Valid
             CreatePaymentRequest request
     ) {
-        log.debug("Serving add payment request");
         PaymentResponse response = paymentService.createPayment(patientId, request);
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ClinixApiResponse.success(response));
+        return ClinixApiResponse.success(HttpStatus.CREATED, response, "Payment added");
     }
 
     @GetMapping
@@ -63,11 +66,13 @@ public class PaymentController {
             @PathVariable
             Long patientId
     ) {
-        log.debug("Fetching {} payments for page no : {}", pageSize, pageNo);
         Page<PaymentResponse> response = paymentService.getAllPayments(patientId, pageNo, pageSize);
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ClinixApiResponse.success(response.getContent(), new PaginationMetadata(response.getNumber(), response.getSize(), response.getTotalElements(), response.getTotalPages(), response.hasNext(), response.hasPrevious())));
+        return ClinixApiResponse.paginated(
+                HttpStatus.OK,
+                response.getContent(),
+                PaginationMetadata.of(response),
+                "Payments fetched"
+        );
     }
 
     @GetMapping("/{id}")
@@ -79,11 +84,8 @@ public class PaymentController {
             @PathVariable
             Long paymentId
     ) {
-        log.debug("Fetching payment details for payment: {}", paymentId);
         PaymentResponse response = paymentService.getPaymentById(patientId, paymentId);
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ClinixApiResponse.success(response));
+        return ClinixApiResponse.success(HttpStatus.OK, response, "Payment details fetched");
     }
 
     @PutMapping("/{id}")
@@ -99,11 +101,8 @@ public class PaymentController {
             @Valid
             UpdatePaymentRequest request
     ) {
-        log.debug("Updating payment id : {}", id);
         PaymentResponse response = paymentService.updatePaymentById(patientId, id, request);
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ClinixApiResponse.success(response));
+        return ClinixApiResponse.success(HttpStatus.OK, response, "Payment updated");
     }
 
     @DeleteMapping("/{id}")
@@ -112,7 +111,6 @@ public class PaymentController {
             @PathVariable Long id,
             @PathVariable Long patientId
     ) {
-        log.debug("Deleting payment id : {}", id);
         paymentService.deletePaymentById(patientId, id);
         return ResponseEntity.noContent().build();
     }
@@ -123,8 +121,6 @@ public class PaymentController {
             @PathVariable Long patientId,
             @PathVariable Long id
     ) {
-        log.debug("Api Request: Generate receipt for single payment {}", id);
-
         byte[] pdf = paymentService.generateSinglePaymentReceipt(patientId, id);
 
         return PdfResponseUtil.inline(pdf, "prescription.pdf");

@@ -1,6 +1,7 @@
 package com.clinix.forge.core.utils;
 
 public class TextFormatter {
+
     /**
      * Converts a string into Title Case ("Make First Upper Case And Other Lower").
      *

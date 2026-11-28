@@ -1,8 +1,8 @@
 spring:
     datasource:
-        url: jdbc:postgresql://${SPRING_DATASOURCE_HOST:clinix-db}:${SPRING_DATASOURCE_PORT:5432}/${SPRING_DATASOURCE_DATABASE:clinix_datastore}
+        url: jdbc:postgresql://${SPRING_DATASOURCE_HOST:postgres-db}:${SPRING_DATASOURCE_PORT:5432}/${SPRING_DATASOURCE_DATABASE:clinix_datastore}
         username: ${SPRING_DATASOURCE_USERNAME:clinix_application}
-        password: ${SPRING_DATASOURCE_PASSWORD:password}
+        password: ${SPRING_DATASOURCE_PASSWORD}
         hikari:
             maximum-pool-size: 20
             minimum-idle: 5
@@ -13,9 +13,6 @@ spring:
         hibernate:
             ddl-auto: validate
         show-sql: false
-        properties:
-            hibernate:
-                format_sql: false
         defer-datasource-initialization: false
 
     sql:
@@ -36,12 +33,14 @@ spring:
 springdoc:
     api-docs:
         enabled: false
+    swagger-ui:
+        enabled: false
 
 management:
     endpoints:
         web:
             exposure:
-                include: health, info, metrics
+                include: health,info,metrics
     endpoint:
         health:
             show-details: when_authorized

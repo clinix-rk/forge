@@ -26,4 +26,5 @@ public record CreatePaymentRequest(
         @Schema(description = "Optional transaction reference or check number", example = "TXN987654321")
         String reference
 ) {
+
 }

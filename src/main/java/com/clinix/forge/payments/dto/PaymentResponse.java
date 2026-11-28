@@ -44,4 +44,5 @@ public record PaymentResponse(
         @Schema(description = "Timestamp when the payment record was last updated")
         Instant updatedAt
 ) {
+
 }

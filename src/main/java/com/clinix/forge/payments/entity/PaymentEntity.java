@@ -1,9 +1,18 @@
 package com.clinix.forge.payments.entity;
 
 import com.clinix.forge.core.entity.BaseEntity;
-import com.clinix.forge.patient.entity.PatientEntity;
-import com.clinix.forge.treatment.TreatmentEntity;
-import jakarta.persistence.*;
+import com.clinix.forge.patients.entity.Patient;
+import com.clinix.forge.treatments.TreatmentEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,9 +32,10 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PaymentEntity extends BaseEntity {
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "patient_id", nullable = false)
-    private PatientEntity patient;
+    private Patient patient;
 
     @Column(name = "doctor_identity_character", nullable = false, length = 1)
     private String doctorIdentityCharacter;

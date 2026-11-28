@@ -8,4 +8,5 @@ public record Form25CaseEntry(
         String feesReceived,
         String receiptDate
 ) {
+
 }

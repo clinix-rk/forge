@@ -14,4 +14,5 @@ public record PrescriptionPdfData(
         String treatmentDetail,
         String medicalCondition
 ) {
+
 }

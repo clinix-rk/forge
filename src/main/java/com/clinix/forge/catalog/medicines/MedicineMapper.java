@@ -3,7 +3,11 @@ package com.clinix.forge.catalog.medicines;
 import com.clinix.forge.catalog.medicines.dto.CreateMedicineRequest;
 import com.clinix.forge.catalog.medicines.dto.MedicineResponse;
 import com.clinix.forge.catalog.medicines.dto.UpdateMedicineRequest;
-import org.mapstruct.*;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.ReportingPolicy;
 
 @Mapper(
         componentModel = MappingConstants.ComponentModel.SPRING,
@@ -11,6 +15,7 @@ import org.mapstruct.*;
         builder = @org.mapstruct.Builder(disableBuilder = true)
 )
 public interface MedicineMapper {
+
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)

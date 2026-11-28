@@ -3,7 +3,11 @@ package com.clinix.forge.catalog.treatments;
 import com.clinix.forge.catalog.treatments.dto.CreateTreatmentCategoryRequest;
 import com.clinix.forge.catalog.treatments.dto.TreatmentCategoryResponse;
 import com.clinix.forge.catalog.treatments.dto.UpdateTreatmentCategoryRequest;
-import org.mapstruct.*;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.ReportingPolicy;
 
 @Mapper(
         componentModel = MappingConstants.ComponentModel.SPRING,
@@ -11,6 +15,7 @@ import org.mapstruct.*;
         builder = @org.mapstruct.Builder(disableBuilder = true)
 )
 public interface TreatmentCategoryMapper {
+
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)

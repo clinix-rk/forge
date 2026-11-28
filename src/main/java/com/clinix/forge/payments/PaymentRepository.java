@@ -14,6 +14,7 @@ import java.util.Optional;
  * Repository interface for managing PaymentEntity objects.
  */
 public interface PaymentRepository extends JpaRepository<PaymentEntity, Long>, JpaSpecificationExecutor<PaymentEntity> {
+
     Optional<PaymentEntity> findByTreatmentId(Long treatmentId);
 
     Optional<PaymentEntity> findByPatientId(Long patientId);

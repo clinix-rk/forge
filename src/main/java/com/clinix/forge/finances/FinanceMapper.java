@@ -2,7 +2,11 @@ package com.clinix.forge.finances;
 
 import com.clinix.forge.finances.dto.FinanceResponse;
 import com.clinix.forge.payments.entity.PaymentEntity;
-import org.mapstruct.*;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
+import org.mapstruct.Named;
+import org.mapstruct.ReportingPolicy;
 
 @Mapper(
         componentModel = MappingConstants.ComponentModel.SPRING,

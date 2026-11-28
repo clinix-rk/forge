@@ -36,8 +36,8 @@ public class GlobalResponseHandler implements ResponseBodyAdvice<Object> {
             return body;
         }
 
-        if (clinixApiResponse.statusCode() > 0) {
-            response.setStatusCode(HttpStatus.valueOf(clinixApiResponse.statusCode()));
+        if (clinixApiResponse.status() > 0) {
+            response.setStatusCode(HttpStatus.valueOf(clinixApiResponse.status()));
         }
 
         return clinixApiResponse;

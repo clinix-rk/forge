@@ -10,4 +10,5 @@ public record ReceiptPdfData(
         String method,
         Boolean printStamp
 ) {
+
 }

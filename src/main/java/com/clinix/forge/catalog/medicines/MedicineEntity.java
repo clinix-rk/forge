@@ -1,9 +1,18 @@
 package com.clinix.forge.catalog.medicines;
 
 import com.clinix.forge.core.entity.BaseEntity;
-import com.clinix.forge.prescription.entity.PrescriptionMedicineEntity;
-import jakarta.persistence.*;
-import lombok.*;
+import com.clinix.forge.prescriptions.entity.PrescriptionMedicineEntity;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.HashSet;
 import java.util.Set;

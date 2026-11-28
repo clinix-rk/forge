@@ -24,4 +24,5 @@ public record MedicineResponse(
         @Schema(description = "Timestamp when the medicine was last updated")
         Instant updatedAt
 ) {
+
 }

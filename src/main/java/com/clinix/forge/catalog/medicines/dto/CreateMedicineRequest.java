@@ -16,4 +16,5 @@ public record CreateMedicineRequest(
         @Schema(description = "Type/form of the medicine (e.g., Tablet, Capsule, Syrup)", example = "Tablet")
         String type
 ) {
+
 }

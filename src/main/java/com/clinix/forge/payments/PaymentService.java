@@ -5,15 +5,15 @@ import com.clinix.forge.core.exception.ResourceNotFoundException;
 import com.clinix.forge.core.pdf.PdfGenerationService;
 import com.clinix.forge.core.pdf.dto.ReceiptPdfData;
 import com.clinix.forge.core.utils.NumberToWords;
-import com.clinix.forge.patient.entity.PatientEntity;
-import com.clinix.forge.patient.repositories.PatientRepository;
+import com.clinix.forge.patients.entity.Patient;
+import com.clinix.forge.patients.repositories.PatientRepository;
 import com.clinix.forge.payments.dto.CreatePaymentRequest;
 import com.clinix.forge.payments.dto.PaymentResponse;
 import com.clinix.forge.payments.dto.UpdatePaymentRequest;
 import com.clinix.forge.payments.entity.PaymentEntity;
 import com.clinix.forge.payments.entity.PaymentMethod;
-import com.clinix.forge.treatment.TreatmentEntity;
-import com.clinix.forge.treatment.TreatmentRepository;
+import com.clinix.forge.treatments.TreatmentEntity;
+import com.clinix.forge.treatments.TreatmentRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -46,7 +46,7 @@ public class PaymentService {
         TreatmentEntity treatment = treatmentRepository.findById(request.treatmentId())
                 .orElseThrow(() -> new ResourceNotFoundException(String.format("Treatment id %d not found", request.treatmentId())));
 
-        PatientEntity patient = patientRepository.findById(patientId)
+        Patient patient = patientRepository.findById(patientId)
                 .orElseThrow(() -> new ResourceNotFoundException(String.format("Patient id %d not found", patientId)));
 
         if (paymentRepository.findByTreatmentId(request.treatmentId()).isPresent()) {

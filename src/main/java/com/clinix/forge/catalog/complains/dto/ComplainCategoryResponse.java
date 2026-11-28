@@ -21,4 +21,5 @@ public record ComplainCategoryResponse(
         @Schema(description = "Timestamp when the category was last updated")
         Instant updatedAt
 ) {
+
 }

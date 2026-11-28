@@ -2,32 +2,32 @@ package com.clinix.forge.doctors.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * Data transfer object representing the payload to create a new doctor entry.
+ * Request payload for creating a doctor.
  *
- * <p>Carries user-submitted details required for onboarding a medical professional
- * into the system. Instances of this record are expected to pass validation prior
- * to processing.
- *
- * @param name         the full name of the doctor; must be between 2 and 100 characters
- * @param caseNoPrefix the mandatory, short prefix (up to 5 characters) prepended to generated
- *                     patient case numbers and billing receipts
+ * @param name         doctor's full name
+ * @param caseNoPrefix unique uppercase letter used for case and receipt number generation
  */
 @Schema(description = "Data transfer object for creating a new doctor")
 public record CreateDoctorRequest(
+
         @NotBlank(message = "Doctor name is required")
-        @Size(min = 2, max = 100, message = "Doctor name must be between 2 and 100 characters")
+        @Size(min = 2, max = 100,
+                message = "Doctor name must be between 2 and 100 characters")
         @Schema(description = "Full name of the doctor", example = "Dr. John Doe")
         String name,
 
         @NotBlank(message = "Case number prefix is required")
-        @Size(max = 5, message = "Case number prefix cannot exceed 5 characters")
+        @Pattern(regexp = "[A-Z]",
+                message = "Case number prefix must be a single uppercase letter")
         @Schema(
-                description = "Short prefix used for patient case numbers (e.g., J for John Doe)",
+                description = "Unique uppercase letter used for case and receipt numbers",
                 example = "J"
         )
         String caseNoPrefix
 ) {
+
 }

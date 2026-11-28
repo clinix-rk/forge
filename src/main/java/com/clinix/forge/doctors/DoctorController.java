@@ -13,21 +13,27 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 /**
  * REST controller for managing doctor records.
- * Provides endpoints for creating, retrieving, updating, and deleting doctors.
+ * Provides endpoints for doing CRUD operations doctors.
  */
-@Slf4j
 @Validated
 @RestController
 @RequestMapping("/doctors")
@@ -45,17 +51,13 @@ public class DoctorController {
      */
     @PostMapping
     @Operation(
-            summary = "Add doctor",
-            description = "Creates a new doctor record with the provided details."
+            summary = "Register a new doctor",
+            description = "Adds a new doctor with the given details to the system"
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "201",
-                    description = "Successfully added the doctor record"
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Invalid data for doctor creation"
+                    description = "New doctor added to the system"
             )
     })
     public ResponseEntity<ClinixApiResponse<DoctorResponse>> addDoctor(
@@ -63,16 +65,9 @@ public class DoctorController {
             @Valid
             CreateDoctorRequest request
     ) {
-        log.debug("Received get request to add doctor with data: {}", request);
+        DoctorResponse doctor = doctorService.createDoctor(request);
 
-        DoctorResponse doctorResponse = doctorService.createDoctor(request);
-
-        log.info("Added a new doctor.");
-        log.debug("Doctor id: {}", doctorResponse.id());
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ClinixApiResponse.success(doctorResponse));
+        return ClinixApiResponse.success(HttpStatus.CREATED, doctor, "New doctor added to the system");
     }
 
     /**
@@ -83,29 +78,21 @@ public class DoctorController {
      */
     @GetMapping("/{id}")
     @Operation(
-            summary = "Get doctor by ID",
-            description = "Retrieves a single doctor's details by their database ID."
+            summary = "Fetch doctor details by id",
+            description = "Fetches the details of the doctor by giving the doctor id"
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Doctor record retrieved successfully"
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "Doctor not found"
+                    description = "Fetched doctor details"
             )
     })
     public ResponseEntity<ClinixApiResponse<DoctorResponse>> getDoctorById(
             @PathVariable Long id
     ) {
-        log.debug("Received GET request for fetching doctor information for doctor id {}", id);
-
         DoctorResponse doctor = doctorService.getDoctorById(id);
 
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ClinixApiResponse.success(doctor));
+        return ClinixApiResponse.success(HttpStatus.OK, doctor, "Fetched doctor details");
     }
 
     /**
@@ -117,13 +104,13 @@ public class DoctorController {
      */
     @GetMapping
     @Operation(
-            summary = "Get all doctors (Paginated)",
-            description = "Retrieves a list of doctors with support for pagination."
+            summary = "Get a list of all doctors",
+            description = "Returns a list of all doctor with proper pagination"
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Doctor records retrieved successfully"
+                    description = "Fetched doctor list"
             )
     })
     public ResponseEntity<ClinixApiResponse<List<DoctorResponse>>> getDoctors(
@@ -136,25 +123,16 @@ public class DoctorController {
             @Max(value = 1000, message = "Page size must be less than or equal to 1000")
             int pageSize
     ) {
-        log.debug("Received GET request to fetch doctors in paginated format. " +
-                "Pagination data, pageNo: {}, pageSize: {}", pageNo, pageSize);
-
         PageRequest pageRequest = PageRequest.of(pageNo, pageSize);
 
         Page<DoctorResponse> doctors = doctorService.getPaginatedDoctors(pageRequest);
 
-        PaginationMetadata metadata = new PaginationMetadata(
-                doctors.getNumber(),
-                doctors.getSize(),
-                doctors.getTotalElements(),
-                doctors.getTotalPages(),
-                doctors.hasNext(),
-                doctors.hasPrevious()
+        return ClinixApiResponse.paginated(
+                HttpStatus.OK,
+                doctors.getContent(),
+                PaginationMetadata.of(doctors),
+                "Fetched doctors"
         );
-
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ClinixApiResponse.success(doctors.getContent(), metadata));
     }
 
     /**
@@ -183,15 +161,9 @@ public class DoctorController {
             @PathVariable Long id,
             @RequestBody @Valid UpdateDoctorRequest dto
     ) {
-        log.debug("Received PUT request to update doctor with id {}", id);
-
         DoctorResponse updatedDoctor = doctorService.updateDoctorById(id, dto);
 
-        log.info("Updated doctor with id {}", updatedDoctor.id());
-
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ClinixApiResponse.success(updatedDoctor));
+        return ClinixApiResponse.success(HttpStatus.OK, updatedDoctor, "Doctor record updated");
     }
 
     /**
@@ -218,40 +190,8 @@ public class DoctorController {
     public ResponseEntity<Void> deleteDoctorById(
             @PathVariable Long id
     ) {
-        log.debug("Received DELETE request to delete doctor with id {}", id);
-
         doctorService.deleteDoctorById(id);
 
-        log.info("Deleted doctor with id {}", id);
-
         return ResponseEntity.noContent().build();
-    }
-
-    /**
-     * Searches for doctors by their name.
-     *
-     * @param name the name fragment to search for
-     * @return list of matching doctor details
-     */
-    @GetMapping("/search")
-    @Operation(
-            summary = "Search doctors by name",
-            description = "Retrieves a list of doctors matching the name query fragment."
-    )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Doctors matched successfully"
-            )
-    })
-    public ResponseEntity<ClinixApiResponse<List<DoctorResponse>>> searchDoctors(
-            @RequestParam String name
-    ) {
-        log.debug("API call: Searching doctors matching name: {}", name);
-        java.util.List<DoctorResponse> doctors = doctorService.searchDoctorsByName(name);
-
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ClinixApiResponse.success(doctors));
     }
 }

@@ -16,4 +16,5 @@ public record UpdateMedicineRequest(
         @Schema(description = "Updated type/form of the medicine (e.g., Tablet, Capsule, Syrup)", example = "Tablet")
         String type
 ) {
+
 }

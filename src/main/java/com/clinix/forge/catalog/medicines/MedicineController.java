@@ -12,16 +12,22 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Slf4j
 @Validated
 @RestController
 @RequestMapping("/catalog/medicines")
@@ -36,11 +42,8 @@ public class MedicineController {
     public ResponseEntity<ClinixApiResponse<MedicineResponse>> createMedicine(
             @RequestBody @Valid CreateMedicineRequest request
     ) {
-        log.debug("API call: Create new medicine catalog entry");
         MedicineResponse response = medicineService.createMedicine(request);
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ClinixApiResponse.success(response));
+        return ClinixApiResponse.success(HttpStatus.CREATED, response, "Medicine added");
     }
 
     @GetMapping
@@ -49,21 +52,20 @@ public class MedicineController {
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "Page number must be greater than or equal to 0.") int pageNo,
             @RequestParam(defaultValue = "10") @Min(value = 5, message = "Page size must be at least 5.") @Max(value = 1000, message = "Page size must be less than or equal to 1000.") int pageSize
     ) {
-        log.debug("API call: Fetching medicines paginated - Page: {}, Size: {}", pageNo, pageSize);
         Page<MedicineResponse> response = medicineService.getAllMedicines(pageNo, pageSize);
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ClinixApiResponse.success(response.getContent(), new PaginationMetadata(response.getNumber(), response.getSize(), response.getTotalElements(), response.getTotalPages(), response.hasNext(), response.hasPrevious())));
+        return ClinixApiResponse.paginated(
+                HttpStatus.OK,
+                response.getContent(),
+                PaginationMetadata.of(response),
+                "Medicines fetched"
+        );
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get medicine by ID", description = "Retrieves a medicine's details by ID.")
     public ResponseEntity<ClinixApiResponse<MedicineResponse>> getMedicineById(@PathVariable Long id) {
-        log.debug("API call: Fetching medicine with ID: {}", id);
         MedicineResponse response = medicineService.getMedicineById(id);
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ClinixApiResponse.success(response));
+        return ClinixApiResponse.success(HttpStatus.OK, response, "Medicine details fetched");
     }
 
     @PutMapping("/{id}")
@@ -72,17 +74,13 @@ public class MedicineController {
             @PathVariable Long id,
             @RequestBody @Valid UpdateMedicineRequest request
     ) {
-        log.debug("API call: Updating medicine with ID: {}", id);
         MedicineResponse response = medicineService.updateMedicineById(id, request);
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(ClinixApiResponse.success(response));
+        return ClinixApiResponse.success(HttpStatus.OK, response, "Medicine updated");
     }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete medicine by ID", description = "Deletes a medicine catalog entry based on ID.")
     public ResponseEntity<Void> deleteMedicineById(@PathVariable Long id) {
-        log.debug("API call: Deleting medicine with ID: {}", id);
         medicineService.deleteMedicineById(id);
         return ResponseEntity.noContent().build();
     }

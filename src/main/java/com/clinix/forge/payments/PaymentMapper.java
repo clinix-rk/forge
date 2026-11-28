@@ -4,7 +4,12 @@ import com.clinix.forge.payments.dto.CreatePaymentRequest;
 import com.clinix.forge.payments.dto.PaymentResponse;
 import com.clinix.forge.payments.dto.UpdatePaymentRequest;
 import com.clinix.forge.payments.entity.PaymentEntity;
-import org.mapstruct.*;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.Named;
+import org.mapstruct.ReportingPolicy;
 
 @Mapper(
         componentModel = MappingConstants.ComponentModel.SPRING,

@@ -6,4 +6,5 @@ public record PrescriptionMedicineItem(
         String instruction,
         Integer quantity
 ) {
+
 }

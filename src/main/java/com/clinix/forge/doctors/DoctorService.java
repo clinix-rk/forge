@@ -26,6 +26,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class DoctorService {
+
     private final DoctorRepository doctorRepository;
     private final DoctorMapper doctorMapper;
 
@@ -52,8 +53,8 @@ public class DoctorService {
             throw new DuplicateResourceException("Doctor with the same case number prefix already exists.");
         }
 
-        DoctorEntity doctor = doctorMapper.toEntity(dto);
-        DoctorEntity savedDoctor = doctorRepository.save(doctor);
+        Doctor doctor = doctorMapper.toEntity(dto);
+        Doctor savedDoctor = doctorRepository.save(doctor);
 
         return doctorMapper.toDTO(savedDoctor);
     }
@@ -80,7 +81,7 @@ public class DoctorService {
             securePageable = PageRequest.of(pageable.getPageNumber(), maxSize, pageable.getSort());
         }
 
-        Page<DoctorEntity> doctorPage = doctorRepository.findAll(securePageable);
+        Page<Doctor> doctorPage = doctorRepository.findAll(securePageable);
 
         return doctorPage.map(doctorMapper::toDTO);
     }
@@ -95,7 +96,7 @@ public class DoctorService {
     @Transactional(readOnly = true)
     public DoctorResponse getDoctorById(Long id) {
         log.debug("Fetching doctor information for doctor with ID: {}", id);
-        DoctorEntity doctor = doctorRepository.findById(id).orElseThrow(() -> {
+        Doctor doctor = doctorRepository.findById(id).orElseThrow(() -> {
             log.warn("Doctor fetch failed: ID {} not found", id);
             return new ResourceNotFoundException("Doctor not found with ID: " + id);
         });
@@ -121,14 +122,14 @@ public class DoctorService {
     public DoctorResponse updateDoctorById(Long id, UpdateDoctorRequest dto) {
         log.debug("Attempting to update doctor with ID: {}. Update data: {}", id, dto);
 
-        DoctorEntity doctor = doctorRepository.findById(id).orElseThrow(() -> {
+        Doctor doctor = doctorRepository.findById(id).orElseThrow(() -> {
             log.warn("Doctor update failed. Id {} not found", id);
             return new ResourceNotFoundException("Doctor not found with ID: " + id);
         });
 
         doctorMapper.updateEntityFromDto(dto, doctor);
 
-        DoctorEntity updatedDoctor = doctorRepository.save(doctor);
+        Doctor updatedDoctor = doctorRepository.save(doctor);
 
         log.debug("Doctor with ID {} updated successfully.", id);
         return doctorMapper.toDTO(updatedDoctor);
