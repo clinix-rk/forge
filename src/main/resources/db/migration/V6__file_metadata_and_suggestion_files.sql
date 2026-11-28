@@ -41,15 +41,8 @@ ALTER TABLE suggestions
     DROP CONSTRAINT IF EXISTS fk_suggestions_category;
 
 ALTER TABLE suggestions
-    DROP COLUMN IF EXISTS suggestion_category_id;
-
-ALTER TABLE suggestions
-
-
-ALTER TABLE suggestions
-    DROP COLUMN IF EXISTS cost;
-
-ALTER TABLE suggestions
+    DROP COLUMN IF EXISTS suggestion_category_id,
+    DROP COLUMN IF EXISTS cost,
     DROP COLUMN IF EXISTS status;
 
 ALTER TABLE suggestions
